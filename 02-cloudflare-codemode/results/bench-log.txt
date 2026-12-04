@@ -1,0 +1,38 @@
+run 1  simple  plain
+run 1  simple  codemode
+run 1  multi  plain
+run 1  multi  codemode
+run 1  large  plain
+run 1  large  codemode
+run 2  simple  plain
+run 2  simple  codemode
+run 2  multi  plain
+run 2  multi  codemode
+run 2  large  plain
+run 2  large  codemode
+run 3  simple  plain
+run 3  simple  codemode
+run 3  multi  plain
+run 3  multi  codemode
+run 3  large  plain
+run 3  large  codemode
+run 4  simple  plain
+run 4  simple  codemode
+run 4  multi  plain
+run 4  multi  codemode
+run 4  large  plain
+run 4  large  codemode
+run 5  simple  plain
+run 5  simple  codemode
+run 5  multi  plain
+run 5  multi  codemode
+run 5  large  plain
+run 5  large  codemode
+| Task | Mode | Runs | Input tokens | Output tokens | Model requests | Tool calls | Seconds | Cost USD | Correct |
+|---|---|---|---|---|---|---|---|---|---|
+| large | codemode | 5 | 21268 (18154–27530) | 627 (585–682) | 3 (3–3) | 2 (2–2) | 6.6 (6.2–6.9) | 0.0276 (0.0209–0.0403) | 5/5 |
+| large | plain | 5 | 51270 (51267–51272) | 4814 (4659–4930) | 3 (3–3) | 62 (62–62) | 27.3 (26.5–27.9) | 0.1899 (0.1883–0.1911) | 5/5 |
+| multi | codemode | 5 | 26358 (25593–27524) | 500 (405–727) | 3 (3–3) | 2 (2–2) | 5.1 (4.4–6.3) | 0.0382 (0.0342–0.0451) | 5/5 |
+| multi | plain | 5 | 27710 (27705–27718) | 1129 (1110–1175) | 3 (3–3) | 14 (14–14) | 8.2 (7.8–8.7) | 0.0587 (0.0585–0.0592) | 5/5 |
+| simple | codemode | 5 | 9477 (9477–9477) | 85 (85–85) | 2 (2–2) | 1 (1–1) | 2.1 (1.9–2.2) | 0.0076 (0.0061–0.0134) | 5/5 |
+| simple | plain | 5 | 8850 (8850–8850) | 69 (69–69) | 2 (2–2) | 1 (1–1) | 2.1 (1.8–2.2) | 0.0072 (0.0058–0.0130) | 5/5 |
