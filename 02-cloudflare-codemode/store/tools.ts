@@ -1,9 +1,9 @@
-// The store's 6 MCP tools, on one McpServer named "store". Data: ./data.mjs.
+// The store's 6 MCP tools, on one McpServer named "store". Data: ./data.ts.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { customers, orders, products } from "./data.mjs";
+import { customers, orders, products } from "./data.ts";
 
-const json = (v) => ({ content: [{ type: "text", text: JSON.stringify(v) }] });
+const json = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v) }] });
 
 export const store = new McpServer({ name: "store", version: "1.0.0" });
 store.registerTool("list_customers", {

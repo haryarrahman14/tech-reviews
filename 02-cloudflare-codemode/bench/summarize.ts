@@ -1,11 +1,12 @@
 // Reads results/raw/*.jsonl (Claude Code --output-format stream-json), prints one row per task × mode
 // and writes the table to results/summary.md.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { answers } from "./answers.mjs";
+import { answers } from "./answers.ts";
 
 const results = new URL("../results/", import.meta.url);
 
-const rows = {};
+type Run = { input: number; output: number; requests: number; toolCalls: number; seconds: number; cost: number; correct: boolean };
+const rows: Record<string, Run[]> = {};
 for (const f of readdirSync(new URL("raw/", results)).filter((f) => f.endsWith(".jsonl"))) {
   const [task, mode] = f.split("-");
   const events = readFileSync(new URL(`raw/${f}`, results), "utf8").trim().split("\n").map((l) => JSON.parse(l));
@@ -24,9 +25,9 @@ for (const f of readdirSync(new URL("raw/", results)).filter((f) => f.endsWith("
   });
 }
 
-const stat = (xs, digits = 0) => {
+const stat = (xs: number[], digits = 0) => {
   const avg = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const f = (n) => n.toFixed(digits);
+  const f = (n: number) => n.toFixed(digits);
   return `${f(avg)} (${f(Math.min(...xs))}–${f(Math.max(...xs))})`;
 };
 const lines = [
@@ -35,7 +36,7 @@ const lines = [
 ];
 for (const [key, rs] of Object.entries(rows).sort()) {
   const [task, mode] = key.split(" ");
-  const col = (k, d) => stat(rs.map((r) => r[k]), d);
+  const col = (k: Exclude<keyof Run, "correct">, d?: number) => stat(rs.map((r) => r[k]), d);
   lines.push(`| ${task} | ${mode} | ${rs.length} | ${col("input")} | ${col("output")} | ${col("requests")} | ${col("toolCalls")} | ${col("seconds", 1)} | ${col("cost", 4)} | ${rs.filter((r) => r.correct).length}/${rs.length} |`);
 }
 const table = lines.join("\n");

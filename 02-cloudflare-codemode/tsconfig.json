@@ -1,0 +1,15 @@
+{
+  // Type-check only (npm run typecheck): Node runs the .ts files directly. Options as recommended in
+  // https://nodejs.org/docs/latest-v24.x/api/typescript.html
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  }
+}

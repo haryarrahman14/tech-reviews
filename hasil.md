@@ -14,17 +14,18 @@ Jawaban singkat: Code Mode jauh lebih hemat dan cepat kalau tugasnya butuh banya
   - `simple`: email customer C017 (1 tool call cukup).
   - `multi`: total revenue order "paid" November 2026 dari customer di Bandung (12 customer).
   - `large`: total revenue yang sama untuk semua 5 kota (60 customer).
-- Setiap tugas × mode dijalankan 5 kali, selang-seling plain/codemode. Jawaban dicek otomatis terhadap angka yang dihitung langsung dari data (`bench/answers.mjs`).
+- Setiap tugas × mode dijalankan 5 kali, selang-seling plain/codemode. Jawaban dicek otomatis terhadap angka yang dihitung langsung dari data (`bench/answers.ts`).
 - Mesin: MacBook Apple M1 Pro, macOS 26.6.2, Node 24.13.1. Tanggal run: 4 Desember 2026.
 
 ## Cara mengulang
 
 ```bash
 cd 02-cloudflare-codemode
+nvm use                                      # Node 24.13.1 (.nvmrc): Node 24 menjalankan file .ts langsung
 npm install
 NODE=$(command -v node) ./bench/bench.sh 5   # 30 run Claude Code, tulis results/raw/*.jsonl lalu tabel
-node bench/tool-definitions.mjs              # tool definitions yang dilihat model di tiap mode
-node bench/answers.mjs                       # jawaban benar, dihitung tanpa LLM
+node bench/tool-definitions.ts               # tool definitions yang dilihat model di tiap mode
+node bench/answers.ts                        # jawaban benar, dihitung tanpa LLM
 ```
 
 Perintah persis per run (dari `bench/bench.sh`):
@@ -60,7 +61,7 @@ Tool definitions yang dikirim ke model setiap request: MCP biasa 6 tools = 1.515
 
 ## Yang tidak diuji atau tidak pasti
 
-- Kode Code Mode di sini jalan di `node:vm` (executor custom yang ditunjukkan README codemode), bukan `DynamicWorkerExecutor` di Cloudflare Workers. Waktu eksekusi di Workers asli tidak diukur. `node:vm` juga bukan sandbox keamanan.
+- Kode Code Mode di sini jalan di `node:vm` (executor custom yang ditunjukkan README codemode), bukan `DynamicWorkerExecutor` di Cloudflare Workers. Waktu eksekusi di Workers asli tidak diukur. `node:vm` juga bukan sandbox keamanan, dan timeout 30 detiknya cuma menghentikan kode sinkron (loop sesudah `await` tidak dihentikan). Di 30 run ini tidak terjadi: semua eksekusi kode selesai.
 - Satu model saja (`claude-sonnet-5-5`) lewat Claude Code. Model lain, atau agent lain (AI SDK, dll), bisa beda hasilnya.
 - Angka input token sudah termasuk system prompt Claude Code, sama di kedua mode (request pertama sudah sekitar 4.400–4.700 token sebelum ada hasil tool).
 - Biaya USD dari Claude Code (`total_cost_usd`) ikut dipengaruhi prompt cache; run pertama tiap mode lebih mahal. Bandingkan token, bukan sen terakhir.
@@ -71,14 +72,15 @@ Tool definitions yang dikirim ke model setiap request: MCP biasa 6 tools = 1.515
 ## Bukti
 
 - `bukti/raw/*.jsonl`: output mentah 30 run (setiap request, tool call, hasil tool, usage).
-- `bukti/summary.md`: tabel yang dibuat `bench/summarize.mjs` dari output mentah.
+- `bukti/summary.md`: tabel yang dibuat `bench/summarize.ts` dari output mentah.
 - `bukti/tool-definitions.txt`: tool yang dilihat model di tiap mode.
 - `bukti/env.txt`, `bukti/bench-log.txt`: versi tools, mesin, log run.
-- Kode: `02-cloudflare-codemode/`
-  - `server.mjs`: MCP server, mode `plain` atau `codemode`. Code Mode dipasang di baris 10–12.
-  - `store/data.mjs`, `store/tools.mjs`: data toko dan 6 tools MCP.
-  - `codemode/node-vm-executor.mjs`: executor `node:vm` yang menjalankan kode dari model.
-  - `bench/bench.sh`, `bench/summarize.mjs`, `bench/answers.mjs`, `bench/tool-definitions.mjs`: run, tabel, jawaban benar, tool definitions.
+- Kode: `02-cloudflare-codemode/` (TypeScript, dijalankan langsung oleh Node 24 tanpa build)
+  - `server.ts`: MCP server, mode `plain` atau `codemode`. Code Mode dipasang di baris 11–13.
+  - `store/data.ts`, `store/tools.ts`: data toko dan 6 tools MCP.
+  - `codemode/node-vm-executor.ts`: executor `node:vm` yang menjalankan kode dari model.
+  - `bench/bench.sh`, `bench/summarize.ts`, `bench/answers.ts`, `bench/tool-definitions.ts`: run, tabel, jawaban benar, tool definitions.
+- Run 4 Desember memakai versi JavaScript kode yang sama (file `.mjs`, commit `6bcebd8`). Versi TypeScript ini menghasilkan tool definitions yang sama persis dengan `bukti/tool-definitions.txt`, jawaban benar yang sama, dan tabel yang sama dari data mentah.
 
 ## Sumber
 

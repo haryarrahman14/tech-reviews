@@ -1,8 +1,8 @@
 // Fake store data, same every run (seeded PRNG).
 let s = 42;
 const rand = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
-const pick = (a) => a[Math.floor(rand() * a.length)];
-const pad = (n, w = 3) => String(n).padStart(w, "0");
+const pick = <T>(a: T[]): T => a[Math.floor(rand() * a.length)];
+const pad = (n: number, w = 3) => String(n).padStart(w, "0");
 
 const cities = ["Jakarta", "Bandung", "Surabaya", "Medan", "Denpasar"];
 const first = ["Adi", "Budi", "Citra", "Dewi", "Eka", "Fajar", "Gita", "Hadi", "Indah", "Joko", "Kartika", "Lina"];
@@ -26,7 +26,15 @@ export const customers = Array.from({ length: 60 }, (_, i) => {
   };
 });
 
-export const orders = [];
+type Order = {
+  id: string;
+  customer_id: string;
+  status: string;
+  date: string;
+  items: { product_id: string; qty: number }[];
+};
+
+export const orders: Order[] = [];
 for (const c of customers) {
   const n = 4 + Math.floor(rand() * 5);
   for (let k = 0; k < n; k++) {

@@ -2,16 +2,18 @@
 # Runs each task through Claude Code twice per round: once with plain MCP, once with codemode.
 # Usage: bench/bench.sh [runs]   (default 5). Raw stream-json goes to results/raw/, the table to results/summary.md.
 set -euo pipefail
-cd "$(dirname "$0")/.."   # the review folder: server.mjs and results/ live there
+cd "$(dirname "$0")/.."   # the review folder: server.ts and results/ live there
 RUNS=${1:-5}
 MODEL=${MODEL:-sonnet}
 HERE=$PWD
 NODE=${NODE:-$(command -v node)}
 mkdir -p results/raw
+# Every script is TypeScript that Node runs directly: Node 24 (the runs used 24.13.1, see .nvmrc).
+"$NODE" bench/answers.ts > /dev/null || { echo "$NODE cannot run .ts files: use Node 24 (nvm use)" >&2; exit 1; }
 WORK=$(mktemp -d)   # empty folder: no CLAUDE.md, no project settings
 
 for m in plain codemode; do
-  printf '{"mcpServers":{"store":{"command":"%s","args":["%s/server.mjs","%s"]}}}' "$NODE" "$HERE" "$m" > "$WORK/mcp-$m.json"
+  printf '{"mcpServers":{"store":{"command":"%s","args":["%s/server.ts","%s"]}}}' "$NODE" "$HERE" "$m" > "$WORK/mcp-$m.json"
 done
 
 prompt() { case $1 in
@@ -31,4 +33,4 @@ for i in $(seq 1 "$RUNS"); do
     done
   done
 done
-"$NODE" bench/summarize.mjs
+"$NODE" bench/summarize.ts
