@@ -14,7 +14,7 @@ Jawaban singkat: Code Mode jauh lebih hemat dan cepat kalau tugasnya butuh banya
   - `simple`: email customer C017 (1 tool call cukup).
   - `multi`: total revenue order "paid" November 2026 dari customer di Bandung (12 customer).
   - `large`: total revenue yang sama untuk semua 5 kota (60 customer).
-- Setiap tugas × mode dijalankan 5 kali, selang-seling plain/codemode. Jawaban dicek otomatis terhadap angka yang dihitung langsung dari data (`answers.mjs`).
+- Setiap tugas × mode dijalankan 5 kali, selang-seling plain/codemode. Jawaban dicek otomatis terhadap angka yang dihitung langsung dari data (`bench/answers.mjs`).
 - Mesin: MacBook Apple M1 Pro, macOS 26.6.2, Node 24.13.1. Tanggal run: 4 Desember 2026.
 
 ## Cara mengulang
@@ -22,12 +22,12 @@ Jawaban singkat: Code Mode jauh lebih hemat dan cepat kalau tugasnya butuh banya
 ```bash
 cd 02-cloudflare-codemode
 npm install
-NODE=$(command -v node) ./bench.sh 5   # 30 run Claude Code, tulis results/raw/*.jsonl lalu tabel
-node tools.mjs                         # tool definitions yang dilihat model di tiap mode
-node answers.mjs                       # jawaban benar, dihitung tanpa LLM
+NODE=$(command -v node) ./bench/bench.sh 5   # 30 run Claude Code, tulis results/raw/*.jsonl lalu tabel
+node bench/tool-definitions.mjs              # tool definitions yang dilihat model di tiap mode
+node bench/answers.mjs                       # jawaban benar, dihitung tanpa LLM
 ```
 
-Perintah persis per run (dari `bench.sh`):
+Perintah persis per run (dari `bench/bench.sh`):
 
 ```bash
 claude -p "<prompt>" --output-format stream-json --verbose --model sonnet \
@@ -71,10 +71,14 @@ Tool definitions yang dikirim ke model setiap request: MCP biasa 6 tools = 1.515
 ## Bukti
 
 - `bukti/raw/*.jsonl`: output mentah 30 run (setiap request, tool call, hasil tool, usage).
-- `bukti/summary.md`: tabel yang dibuat `summarize.mjs` dari output mentah.
+- `bukti/summary.md`: tabel yang dibuat `bench/summarize.mjs` dari output mentah.
 - `bukti/tool-definitions.txt`: tool yang dilihat model di tiap mode.
 - `bukti/env.txt`, `bukti/bench-log.txt`: versi tools, mesin, log run.
-- Kode: `02-cloudflare-codemode/` (`server.mjs`, `data.mjs`, `answers.mjs`, `bench.sh`, `summarize.mjs`, `tools.mjs`).
+- Kode: `02-cloudflare-codemode/`
+  - `server.mjs`: MCP server, mode `plain` atau `codemode`. Code Mode dipasang di baris 10–12.
+  - `store/data.mjs`, `store/tools.mjs`: data toko dan 6 tools MCP.
+  - `codemode/node-vm-executor.mjs`: executor `node:vm` yang menjalankan kode dari model.
+  - `bench/bench.sh`, `bench/summarize.mjs`, `bench/answers.mjs`, `bench/tool-definitions.mjs`: run, tabel, jawaban benar, tool definitions.
 
 ## Sumber
 

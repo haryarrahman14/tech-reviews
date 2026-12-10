@@ -1,6 +1,6 @@
-// The correct answers, computed straight from data.mjs (no LLM).
+// The correct answers, computed straight from store/data.mjs (no LLM).
 // Each answer is a list of strings that must all appear in the reply.
-import { customers, orders, products } from "./data.mjs";
+import { customers, orders, products } from "../store/data.mjs";
 
 const price = Object.fromEntries(products.map((p) => [p.id, p.price]));
 const cityOf = Object.fromEntries(customers.map((c) => [c.id, c.city]));

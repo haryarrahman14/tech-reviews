@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs each task through Claude Code twice per round: once with plain MCP, once with codemode.
-# Usage: ./bench.sh [runs]   (default 5). Raw JSON goes to results/raw/.
+# Usage: bench/bench.sh [runs]   (default 5). Raw stream-json goes to results/raw/, the table to results/summary.md.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # the review folder: server.mjs and results/ live there
 RUNS=${1:-5}
 MODEL=${MODEL:-sonnet}
 HERE=$PWD
@@ -31,4 +31,4 @@ for i in $(seq 1 "$RUNS"); do
     done
   done
 done
-"$NODE" summarize.mjs
+"$NODE" bench/summarize.mjs
