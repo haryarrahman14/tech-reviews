@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Runs each task through Claude Code twice per round: once with plain MCP, once with codemode.
-# Usage: bench/bench.sh [runs]   (default 5). Raw stream-json goes to results/raw/, the table to results/summary.md.
+# Usage: bench/bench.sh [runs]   (default 5). Raw stream-json goes to bukti/raw/ at the repo root, the table to bukti/summary.md.
 set -euo pipefail
-cd "$(dirname "$0")/.."   # the review folder: server.ts and results/ live there
+cd "$(dirname "$0")/.."   # the review folder, where server.ts lives
 RUNS=${1:-5}
 MODEL=${MODEL:-sonnet}
 HERE=$PWD
+BUKTI=$(cd .. && pwd)/bukti   # the evidence hasil.md cites
 NODE=${NODE:-$(command -v node)}
-mkdir -p results/raw
+mkdir -p "$BUKTI/raw"
 # Every script is TypeScript that Node runs directly: Node 24 (the runs used 24.13.1, see .nvmrc).
 "$NODE" bench/answers.ts > /dev/null || { echo "$NODE cannot run .ts files: use Node 24 (nvm use)" >&2; exit 1; }
 WORK=$(mktemp -d)   # empty folder: no CLAUDE.md, no project settings
@@ -25,11 +26,11 @@ esac; }
 for i in $(seq 1 "$RUNS"); do
   for task in simple multi large; do
     for m in plain codemode; do
-      out="results/raw/$task-$m-$i.jsonl"
+      out="$BUKTI/raw/$task-$m-$i.jsonl"
       echo "run $i  $task  $m"
       (cd "$WORK" && claude -p "$(prompt $task)" --output-format stream-json --verbose --model "$MODEL" \
         --mcp-config "$WORK/mcp-$m.json" --strict-mcp-config --allowedTools mcp__store \
-        --tools "" --setting-sources "" --disable-slash-commands --no-session-persistence) > "$HERE/$out"
+        --tools "" --setting-sources "" --disable-slash-commands --no-session-persistence) > "$out"
     done
   done
 done

@@ -1,15 +1,15 @@
-// Reads results/raw/*.jsonl (Claude Code --output-format stream-json), prints one row per task × mode
-// and writes the table to results/summary.md.
+// Reads bukti/raw/*.jsonl (Claude Code --output-format stream-json), prints one row per task × mode
+// and writes the table to bukti/summary.md. bukti/ is at the repo root, beside hasil.md.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { answers } from "./answers.ts";
 
-const results = new URL("../results/", import.meta.url);
+const bukti = new URL("../../bukti/", import.meta.url);
 
 type Run = { input: number; output: number; requests: number; toolCalls: number; seconds: number; cost: number; correct: boolean };
 const rows: Record<string, Run[]> = {};
-for (const f of readdirSync(new URL("raw/", results)).filter((f) => f.endsWith(".jsonl"))) {
+for (const f of readdirSync(new URL("raw/", bukti)).filter((f) => f.endsWith(".jsonl"))) {
   const [task, mode] = f.split("-");
-  const events = readFileSync(new URL(`raw/${f}`, results), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  const events = readFileSync(new URL(`raw/${f}`, bukti), "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const init = events.find((e) => e.type === "system" && e.subtype === "init");
   if (init?.mcp_servers?.[0]?.status !== "connected") throw new Error(`${f}: MCP server not connected`);
   const d = events.findLast((e) => e.type === "result");
@@ -41,4 +41,4 @@ for (const [key, rs] of Object.entries(rows).sort()) {
 }
 const table = lines.join("\n");
 console.log(table);
-writeFileSync(new URL("summary.md", results), `Average (min–max). Input = input + cache write + cache read tokens.\n\n${table}\n`);
+writeFileSync(new URL("summary.md", bukti), `Average (min–max). Input = input + cache write + cache read tokens.\n\n${table}\n`);

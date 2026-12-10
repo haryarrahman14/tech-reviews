@@ -23,7 +23,7 @@ Jawaban singkat: Code Mode jauh lebih hemat dan cepat kalau tugasnya butuh banya
 cd 02-cloudflare-codemode
 nvm use                                      # Node 24.13.1 (.nvmrc): Node 24 menjalankan file .ts langsung
 npm install
-NODE=$(command -v node) ./bench/bench.sh 5   # 30 run Claude Code, tulis results/raw/*.jsonl lalu tabel
+NODE=$(command -v node) ./bench/bench.sh 5   # 30 run Claude Code, tulis bukti/raw/*.jsonl lalu bukti/summary.md
 node bench/tool-definitions.ts               # tool definitions yang dilihat model di tiap mode
 node bench/answers.ts                        # jawaban benar, dihitung tanpa LLM
 ```
